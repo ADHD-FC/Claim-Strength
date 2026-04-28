@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaimStrength — Employment Law Self-Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #141720;
+  --surface2: #1c2030;
+  --border: #2a2f3d;
+  --border2: #3a4055;
+  --ink: #e8eaf0;
+  --ink2: #9aa0b4;
+  --ink3: #5a6080;
+  --accent: #4f8ef7;
+  --accent-dim: rgba(79,142,247,0.12);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.1);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.1);
+  --red: #f7546a;
+  --red-dim: rgba(247,84,106,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.1);
+  --radius: 10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;line-height:1.5;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(79,142,247,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(79,142,247,0.03) 1px,transparent 1px);
+  background-size:40px 40px;}
+
+/* HEADER */
+header{position:relative;z-index:10;padding:40px 48px 32px;border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(79,142,247,0.07) 0%,transparent 100%);}
+.header-badge{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);
+  background:var(--accent-dim);border:1px solid rgba(79,142,247,0.25);padding:4px 12px;
+  border-radius:100px;margin-bottom:16px;}
+.header-badge::before{content:'◆';font-size:7px;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(28px,5vw,56px);line-height:1.05;margin-bottom:10px;}
+h1 em{font-style:italic;color:var(--accent);}
+.header-desc{font-size:13px;color:var(--ink2);max-width:580px;line-height:1.6;}
+.disclaimer{margin:16px 0 0;padding:11px 15px;background:rgba(247,84,106,0.07);
+  border:1px solid rgba(247,84,106,0.2);border-radius:var(--radius);
+  font-size:11px;color:var(--ink2);line-height:1.5;max-width:680px;}
+.disclaimer strong{color:var(--red);}
+
+/* LAYOUT */
+.app{position:relative;z-index:1;padding:36px 48px 80px;display:grid;
+  grid-template-columns:1fr 320px;gap:28px;max-width:1360px;margin:0 auto;}
+
+.section-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--ink3);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* STATUTE PANEL */
+.statute-panel{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;margin-bottom:24px;}
+.statute-panel h2{font-size:15px;font-weight:600;margin-bottom:4px;}
+.statute-panel p{font-size:12px;color:var(--ink2);margin-bottom:14px;}
+
+.statute-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:14px;}
+.statute-btn{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;text-align:left;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.statute-btn:hover{border-color:var(--accent);background:var(--accent-dim);}
+.statute-btn.selected{border-color:var(--accent);background:var(--accent-dim);}
+.statute-btn-name{font-size:12px;font-weight:600;color:var(--ink);display:block;margin-bottom:2px;}
+.statute-btn-code{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);}
+.statute-btn-cat{font-size:10px;color:var(--ink3);margin-top:2px;display:block;}
+
+/* CATEGORY FILTER TABS */
+.cat-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.cat-tab{font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--border);padding:4px 10px;color:var(--ink3);
+  background:transparent;cursor:pointer;font-family:'DM Mono',monospace;
+  border-radius:100px;transition:all .15s;}
+.cat-tab:hover,.cat-tab.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim);}
+
+/* CRITERIA BOX */
+.criteria-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:16px;display:none;}
+.criteria-box.visible{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.criteria-header{margin-bottom:12px;}
+.criteria-name{font-size:14px;font-weight:600;margin-bottom:3px;}
+.criteria-desc{font-size:12px;color:var(--ink2);line-height:1.5;margin-bottom:8px;}
+.criteria-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
+.criteria-item:last-of-type{border-bottom:none;}
+.crit-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);
+  background:var(--accent-dim);padding:2px 6px;border-radius:4px;flex-shrink:0;margin-top:1px;}
+.crit-text{font-size:12px;color:var(--ink);line-height:1.5;}
+.crit-sub{font-size:11px;color:var(--ink2);margin-top:2px;}
+.criteria-tip{margin-top:10px;padding:9px 12px;background:var(--accent-dim);border-radius:6px;
+  font-size:11px;color:var(--ink2);}
+.criteria-tip strong{color:var(--accent);}
+.btn-add-from-criteria{margin-top:12px;width:100%;}
+
+/* CLAIMS */
+.claims-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--green-dim);color:var(--green);
+  border:1px solid rgba(62,207,142,0.25);border-radius:8px;padding:7px 14px;
+  font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+.btn-add:hover{background:rgba(62,207,142,0.2);}
+
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:8px;
+  padding:9px 16px;font-size:12px;font-weight:600;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:opacity .15s;}
+.btn-primary:hover{opacity:.85;}
+
+/* CLAIM CARD */
+.claim-card{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:10px;transition:border-color .2s;
+  animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.claim-card.open{border-color:var(--border2);}
+
+.claim-header{padding:16px 18px;display:grid;grid-template-columns:36px 1fr auto auto;
+  gap:14px;align-items:center;cursor:pointer;user-select:none;}
+.claim-header:hover{background:rgba(255,255,255,0.02);border-radius:var(--radius) var(--radius) 0 0;}
+.claim-num{font-family:'DM Serif Display',serif;font-size:26px;font-style:italic;
+  color:var(--border2);line-height:1;transition:color .2s;}
+.claim-card.open .claim-num{color:var(--accent);}
+.claim-title-area{min-width:0;}
+.claim-name{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.claim-statute-tag{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);}
+.strength-display{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.strength-num{font-family:'DM Serif Display',serif;font-size:20px;font-style:italic;}
+.strength-bars{display:flex;gap:3px;}
+.sbar{width:16px;height:3px;background:var(--border2);border-radius:2px;transition:background .3s;}
+.btn-remove{background:transparent;border:1px solid var(--border);color:var(--ink3);
+  border-radius:6px;padding:4px 7px;cursor:pointer;font-size:11px;transition:all .15s;}
+.btn-remove:hover{border-color:var(--red);color:var(--red);background:var(--red-dim);}
+
+/* CLAIM BODY */
+.claim-body{display:none;border-top:1px solid var(--border);padding:18px;}
+.claim-card.open .claim-body{display:block;}
+.claim-body-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-family:'DM Mono',monospace;}
+.field-input{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:8px 11px;color:var(--ink);font-size:13px;font-family:'DM Sans',sans-serif;
+  outline:none;width:100%;transition:border-color .2s;}
+.field-input:focus{border-color:var(--accent);}
+textarea.field-input{resize:vertical;min-height:65px;line-height:1.5;}
+
+/* SLIDER */
+.slider-row{display:flex;align-items:center;gap:12px;margin:3px 0;}
+.evidence-slider{-webkit-appearance:none;appearance:none;flex:1;height:4px;
+  border-radius:2px;background:var(--border2);outline:none;cursor:pointer;}
+.evidence-slider::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;
+  border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg);
+  box-shadow:0 0 0 2px var(--accent);transition:transform .1s;}
+.evidence-slider::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.evidence-slider::-moz-range-thumb{width:17px;height:17px;border-radius:50%;
+  background:var(--accent);cursor:pointer;border:2px solid var(--bg);}
+.slider-val{font-family:'DM Serif Display',serif;font-size:17px;font-style:italic;min-width:28px;text-align:center;}
+
+/* ELEMENTS */
+.elements-section{margin-top:14px;}
+.elements-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.elements-list{display:flex;flex-direction:column;gap:7px;}
+.element-row{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:11px 13px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;
+  align-items:center;animation:slideIn .25s ease;}
+.el-input{background:transparent;border:none;border-bottom:1px solid var(--border);
+  color:var(--ink);font-size:12px;font-family:'DM Sans',sans-serif;
+  padding:3px 0;outline:none;width:100%;transition:border-color .2s;}
+.el-input:focus{border-color:var(--accent);}
+.el-input::placeholder{color:var(--ink3);}
+.el-controls{display:flex;align-items:center;gap:7px;}
+.el-mini-slider{-webkit-appearance:none;appearance:none;width:70px;height:3px;
+  border-radius:2px;background:var(--border2);outline:none;cursor:pointer;}
+.el-mini-slider::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg);}
+.el-mini-slider::-moz-range-thumb{width:12px;height:12px;border-radius:50%;
+  background:var(--accent);cursor:pointer;border:2px solid var(--bg);}
+.el-badge{font-family:'DM Mono',monospace;font-size:10px;padding:2px 6px;
+  border-radius:100px;min-width:34px;text-align:center;}
+.btn-el-remove{background:transparent;border:none;color:var(--ink3);cursor:pointer;
+  font-size:14px;padding:2px 4px;transition:color .15s;}
+.btn-el-remove:hover{color:var(--red);}
+.btn-add-el{background:transparent;color:var(--ink3);border:1px dashed var(--border2);
+  border-radius:6px;padding:6px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .15s;width:100%;text-align:center;margin-top:5px;}
+.btn-add-el:hover{color:var(--accent);border-color:var(--accent);}
+
+/* RIGHT SIDEBAR */
+.right-col{display:flex;flex-direction:column;gap:18px;position:sticky;top:20px;height:fit-content;}
+
+.score-panel{background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;text-align:center;}
+.score-panel-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink3);font-family:'DM Mono',monospace;margin-bottom:14px;}
+.big-score{font-family:'DM Serif Display',serif;font-size:68px;font-style:italic;
+  line-height:1;margin-bottom:3px;transition:color .4s;}
+.score-label{font-size:11px;color:var(--ink2);margin-bottom:16px;}
+.score-bar-track{background:var(--bg);border-radius:100px;height:5px;overflow:hidden;margin-bottom:14px;}
+.score-bar-fill{height:100%;border-radius:100px;transition:width .5s cubic-bezier(.4,0,.2,1),background .4s;}
+.score-breakdown{display:flex;flex-direction:column;gap:6px;}
+.score-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;}
+.score-row-label{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+.score-row-val{font-weight:600;font-family:'DM Mono',monospace;font-size:10px;flex-shrink:0;}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.panel h3{font-size:13px;font-weight:600;margin-bottom:4px;}
+.panel p{font-size:11px;color:var(--ink2);margin-bottom:12px;}
+
+.defendant-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+.defendant-row{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:9px 11px;display:flex;align-items:center;gap:7px;animation:slideIn .25s ease;}
+.def-badge{font-size:9px;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:100px;white-space:nowrap;flex-shrink:0;}
+.def-badge.municipal{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(167,139,250,.2);}
+.def-badge.individual{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,166,35,.2);}
+.def-input{flex:1;background:transparent;border:none;border-bottom:1px solid var(--border);
+  color:var(--ink);font-size:12px;font-family:'DM Sans',sans-serif;
+  padding:2px 0;outline:none;transition:border-color .2s;min-width:0;}
+.def-input:focus{border-color:var(--accent);}
+.def-input::placeholder{color:var(--ink3);}
+.btn-def-remove{background:transparent;border:none;color:var(--ink3);cursor:pointer;
+  font-size:13px;padding:2px;transition:color .15s;flex-shrink:0;}
+.btn-def-remove:hover{color:var(--red);}
+.btn-add-def{background:transparent;color:var(--ink3);border:1px dashed var(--border2);
+  border-radius:6px;padding:7px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .15s;width:100%;text-align:center;}
+.btn-add-def:hover{color:var(--green);border-color:var(--green);}
+
+.verdict-list{display:flex;flex-direction:column;gap:5px;}
+.verdict-item{display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;padding:6px 9px;background:var(--bg);border-radius:6px;border-left:3px solid transparent;}
+.verdict-item-name{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;}
+.verdict-strength{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;flex-shrink:0;}
+
+.btn-export{width:100%;background:var(--surface2);border:1px solid var(--border2);
+  color:var(--ink);border-radius:8px;padding:9px;font-size:12px;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .15s;margin-bottom:5px;display:block;text-align:center;}
+.btn-export:hover{border-color:var(--accent);color:var(--accent);}
+
+/* STRENGTH COLORS */
+.str-1{color:var(--red);}
+.str-2{color:#f77c54;}
+.str-3{color:var(--amber);}
+.str-4{color:#a3e63a;}
+.str-5{color:var(--green);}
+
+@media(max-width:900px){
+  header,.app{padding-left:20px;padding-right:20px;}
+  .app{grid-template-columns:1fr;}
+  .right-col{position:static;}
+  .claim-body-grid{grid-template-columns:1fr;}
+  .claim-header{grid-template-columns:32px 1fr auto;}
+  .strength-display{display:none;}
+  .statute-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:500px){
+  .statute-grid{grid-template-columns:1fr;}
+  .element-row{grid-template-columns:1fr;gap:8px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Free &amp; Open Source · No Account · No API Key</div>
+  <h1>Claim<em>Strength</em></h1>
+  <p class="header-desc">A free self-assessment tool for people evaluating federal employment law claims without attorney access. Select a statute, review what you need to prove, rate your evidence, and get a strength score.</p>
+  <div class="disclaimer"><strong>⚠ Not legal advice.</strong> This tool is for educational and self-organization purposes only. It does not create an attorney-client relationship and is not a substitute for legal counsel. Always verify legal standards with official sources or a licensed attorney.</div>
+</header>
+
+<div class="app">
+<div class="left-col">
+
+  <!-- STATUTE LIBRARY -->
+  <div class="statute-panel">
+    <h2>Federal Employment Law Library</h2>
+    <p>Select a statute to see exactly what you need to prove for each legal element — then add it as a claim.</p>
+    <div class="cat-tabs" id="catTabs"></div>
+    <div class="statute-grid" id="statuteGrid"></div>
+    <div class="criteria-box" id="criteriaBox"></div>
+  </div>
+
+  <!-- CLAIMS -->
+  <div class="claims-toolbar">
+    <div class="section-label" style="margin:0;flex:1;">Claims Assessment</div>
+    <button class="btn-add" onclick="addBlankClaim()">+ Add Blank Claim</button>
+  </div>
+  <div id="claimsList"></div>
+
+</div><!-- end left -->
+
+<div class="right-col">
+
+  <div class="score-panel">
+    <div class="score-panel-title">Overall Claim Strength</div>
+    <div class="big-score" id="bigScore">—</div>
+    <div class="score-label" id="scoreLabel">Add claims to begin</div>
+    <div class="score-bar-track"><div class="score-bar-fill" id="scoreBar" style="width:0%;background:var(--border2)"></div></div>
+    <div class="score-breakdown" id="scoreBreakdown"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Defendants</h3>
+    <p>Track who you are asserting claims against.</p>
+    <div class="defendant-list" id="defendantList"></div>
+    <button class="btn-add-def" onclick="addDefendant()">+ Add Defendant</button>
+  </div>
+
+  <div class="panel">
+    <h3>Claims Verdict</h3>
+    <div class="verdict-list" id="verdictList"><div style="font-size:11px;color:var(--ink3);text-align:center;padding:10px 0;">No claims yet</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Export Assessment</h3>
+    <p>Save your work as JSON or print to PDF.</p>
+    <button class="btn-export" onclick="exportJSON()">⬇ Export as JSON</button>
+    <button class="btn-export" onclick="window.print()">🖨 Print / Save PDF</button>
+  </div>
+
+</div><!-- end right -->
+</div><!-- end app -->
+
+<script>
+// ─── STATUTE LIBRARY ──────────────────────────────────────────────────────────
+const STATUTES = [
+  {
+    id:'ada_accommodate',
+    name:'ADA — Failure to Accommodate',
+    code:'42 U.S.C. § 12112(b)(5)',
+    category:'Disability',
+    description:'Requires employers to provide reasonable accommodations to qualified employees with disabilities unless it causes undue hardship.',
+    elements:[
+      {num:1,element:'Qualified Individual with a Disability',prove:'You have a physical or mental impairment that substantially limits a major life activity (e.g., concentrating, sleeping, working, walking). You were still able to perform the essential functions of your job, with or without accommodation.'},
+      {num:2,element:'Employer Had Notice of Your Disability',prove:'You told your employer (or someone in management) about your condition — verbally, in writing, or through a doctor\'s note. You do not need to use the word "disability." Describing limitations is enough.'},
+      {num:3,element:'You Requested an Accommodation',prove:'You asked for a change at work related to your condition. This can be informal — even saying "I need help because of my health" can count. Document every request with dates.'},
+      {num:4,element:'Reasonable Accommodation Was Available',prove:'There was a realistic change (schedule, remote work, modified duties, leave) that would have let you do your job. Your past performance while informally accommodated is strong evidence.'},
+      {num:5,element:'Employer Failed to Provide It or Engage in Interactive Process',prove:'The employer refused, ignored your request, or never had a genuine back-and-forth conversation with you about options. Sudden silence after a request is significant.'},
+    ],
+    tip:'Keep every email, doctor\'s note, and HR response. Dates are critical — a paper trail showing how long the employer waited or ignored you strengthens this claim significantly.'
+  },
+  {
+    id:'ada_retaliation',
+    name:'ADA — Retaliation',
+    code:'42 U.S.C. § 12203',
+    category:'Disability',
+    description:'Prohibits employers from retaliating against employees who request accommodations, file ADA complaints, or oppose disability discrimination.',
+    elements:[
+      {num:1,element:'Protected Activity',prove:'You engaged in a protected act: requested an accommodation, filed an EEOC charge, complained about disability discrimination, or assisted someone else who did.'},
+      {num:2,element:'Adverse Employment Action',prove:'After your protected activity, something bad happened at work: termination, demotion, pay cut, write-up, reassignment, hostile treatment, denial of leave, or constructive discharge.'},
+      {num:3,element:'Causal Connection (Timing)',prove:'The adverse action happened close in time to your protected activity. Two or three months is often enough. If it happened the next day or week, that timing itself is powerful evidence of retaliation.'},
+      {num:4,element:'Employer\'s Reason Is Pretextual',prove:'The reason they gave for the action (poor performance, policy violation) doesn\'t hold up. Look for: no prior discipline, inconsistent treatment of others, self-contradicting documents, or the reason changed over time.'},
+    ],
+    tip:'A "before and after" picture is your best tool. If you had no discipline for months or years before your accommodation request, and problems started immediately after, document that contrast carefully.'
+  },
+  {
+    id:'fmla_interference',
+    name:'FMLA — Interference',
+    code:'29 U.S.C. § 2615(a)(1)',
+    category:'Leave',
+    description:'Prohibits employers from interfering with, restraining, or denying an employee\'s exercise of FMLA rights.',
+    elements:[
+      {num:1,element:'Eligible Employee',prove:'You worked for the employer for at least 12 months and logged at least 1,250 hours in the past year. Your employer must have 50+ employees within 75 miles of your worksite.'},
+      {num:2,element:'Qualifying Serious Health Condition',prove:'Your condition (or a family member\'s) required inpatient care or continuing treatment by a healthcare provider. Chronic conditions, mental health conditions, and pregnancy qualify.'},
+      {num:3,element:'Adequate Notice to Employer',prove:'You told your employer you needed leave for a medical reason — you don\'t have to say "FMLA." If the employer should have known leave might be FMLA-qualifying, they have a duty to inquire.'},
+      {num:4,element:'Employer Interfered With or Denied Your Leave',prove:'They denied leave, discouraged you from taking it, counted FMLA absences against you in a disciplinary process, contacted you excessively during leave, or failed to restore you to your same or equivalent position.'},
+    ],
+    tip:'If your employer disciplined you for absences that were actually FMLA-protected, that counts as interference even if they didn\'t explicitly deny leave. Save all attendance records and discipline notices.'
+  },
+  {
+    id:'fmla_retaliation',
+    name:'FMLA — Retaliation',
+    code:'29 U.S.C. § 2615(a)(2)',
+    category:'Leave',
+    description:'Prohibits employers from retaliating against employees for exercising or attempting to exercise FMLA rights.',
+    elements:[
+      {num:1,element:'You Exercised an FMLA Right',prove:'You took, attempted to take, or asked about FMLA leave. Even inquiring about leave is protected if it put the employer on notice.'},
+      {num:2,element:'Adverse Employment Action Followed',prove:'You were fired, demoted, had hours cut, received new discipline, were reassigned to a worse position, or experienced a material change in working conditions after your FMLA activity.'},
+      {num:3,element:'Causal Connection',prove:'The timing between your FMLA activity and the adverse action is close enough to suggest a link. Other evidence: your supervisor expressed frustration about your leave; performance reviews were fine before leave; new discipline appeared only after leave.'},
+      {num:4,element:'Pretext',prove:'The stated reason for the action was not the real reason. Look for inconsistencies in how the employer described the reason, discipline that doesn\'t match the alleged offense, or coworkers who did the same thing without punishment.'},
+    ],
+    tip:'FMLA retaliation and FMLA interference are separate claims. You can assert both. Courts look at the full picture — subtle pressure to not take leave, excessive contact during leave, and abrupt performance problems on return all matter.'
+  },
+  {
+    id:'title7_discrimination',
+    name:'Title VII — Discrimination',
+    code:'42 U.S.C. § 2000e-2',
+    category:'Discrimination',
+    description:'Prohibits employment discrimination based on race, color, religion, sex, or national origin.',
+    elements:[
+      {num:1,element:'Member of a Protected Class',prove:'You belong to a group protected by Title VII: a racial, ethnic, religious, or national-origin group, or a gender (including pregnancy, sex stereotyping, and gender identity under Bostock v. Clayton County, 2020).'},
+      {num:2,element:'Qualified for the Position',prove:'You were able to perform the essential job functions. If you were meeting expectations before the adverse action, this element is usually easy to show.'},
+      {num:3,element:'Adverse Employment Action',prove:'You suffered a tangible employment harm: termination, demotion, pay cut, failure to hire or promote, reassignment with significantly different responsibilities, or a change that materially affected your job.'},
+      {num:4,element:'Treated Differently Than Similarly Situated Employees',prove:'A comparable employee outside your protected class was treated more favorably in a similar situation. "Similarly situated" means similar job, similar performance level, same supervisor, same conduct alleged.'},
+    ],
+    tip:'Comparator evidence — finding coworkers who did the same thing you did but were not disciplined (or were treated better) — is often the most powerful evidence in a discrimination case. Document names, dates, and situations.'
+  },
+  {
+    id:'title7_retaliation',
+    name:'Title VII — Retaliation',
+    code:'42 U.S.C. § 2000e-3',
+    category:'Discrimination',
+    description:'Prohibits retaliation against employees who oppose discriminatory practices or participate in Title VII proceedings.',
+    elements:[
+      {num:1,element:'Protected Activity (Opposition or Participation)',prove:'You reported discrimination or harassment to HR or a supervisor (opposition), or you filed an EEOC charge, testified in an investigation, or cooperated with a complaint (participation). Both are protected.'},
+      {num:2,element:'Employer Knew About the Activity',prove:'The person who took the adverse action knew you had complained or filed a charge. If a supervisor was told you complained, that counts even if the CEO didn\'t know.'},
+      {num:3,element:'Materially Adverse Action',prove:'Something happened that would deter a reasonable person from complaining — termination, demotion, significant schedule changes, hostile work environment, bad references, or even lateral moves that meaningfully harm your career.'},
+      {num:4,element:'Causal Connection',prove:'There is a link between your complaint and the adverse action. Close timing is the most common evidence, but also look for: sudden negative performance reviews, new disciplinary write-ups, exclusion from meetings, or changed treatment by the same supervisor.'},
+    ],
+    tip:'Under Burlington Northern v. White (2006), Title VII retaliation covers a broader range of actions than the underlying discrimination claim. Even actions outside the workplace (like a bad reference) can count.'
+  },
+  {
+    id:'title7_harassment',
+    name:'Title VII — Hostile Work Environment',
+    code:'42 U.S.C. § 2000e-2 (Meritor/Harris standard)',
+    category:'Discrimination',
+    description:'Prohibits severe or pervasive harassment based on a protected characteristic that creates a hostile, abusive, or offensive work environment.',
+    elements:[
+      {num:1,element:'Harassment Based on a Protected Characteristic',prove:'The conduct was directed at you because of your race, sex, religion, national origin, or other protected class — not just because your manager is unpleasant to everyone.'},
+      {num:2,element:'Severe or Pervasive Conduct',prove:'One very serious incident (physical assault, explicit threat) or a pattern of repeated offensive conduct. Occasional rude comments usually aren\'t enough — but a sustained pattern of demeaning treatment can be.'},
+      {num:3,element:'Objectively and Subjectively Hostile',prove:'A reasonable person in your position would find the environment hostile, AND you personally found it hostile. If you reported it, complained, or documented it, that shows it affected you.'},
+      {num:4,element:'Employer Liability',prove:'If a supervisor harassed you, the employer is presumptively liable. If a coworker harassed you, the employer is liable if they knew (or should have known) and failed to take prompt corrective action.'},
+    ],
+    tip:'Document every incident with dates, witnesses, and exact words or actions. Courts look at the totality of circumstances. Reporting to HR creates a record and may be required before you can sue.'
+  },
+  {
+    id:'section1983_14th',
+    name:'§ 1983 — Due Process (14th Amendment)',
+    code:'42 U.S.C. § 1983',
+    category:'Civil Rights',
+    description:'Allows public employees to sue government employers for violations of constitutional rights, including procedural and substantive due process.',
+    elements:[
+      {num:1,element:'Acting Under Color of State Law',prove:'The defendant was a government official, employee, or entity acting in their official capacity. Public employers and their officials automatically satisfy this element.'},
+      {num:2,element:'Protected Property or Liberty Interest',prove:'You had a legitimate expectation of continued employment (e.g., civil service protections, union contract, employee handbook language creating job security). Or the termination damaged your reputation in a way that forecloses other employment opportunities.'},
+      {num:3,element:'Deprivation of That Interest',prove:'You were fired, demoted, suspended, or otherwise deprived of the protected interest. The deprivation must be more than trivial.'},
+      {num:4,element:'Insufficient Process (Loudermill)',prove:'Under Cleveland Board of Education v. Loudermill (1985), you were entitled to notice of the charges against you and a meaningful opportunity to respond BEFORE the adverse action. Were you given written notice? A real chance to tell your side?'},
+    ],
+    tip:'For public employees: if you were not given a pre-termination hearing or meaningful notice, that alone may be a due process violation regardless of whether you deserved to be fired.'
+  },
+  {
+    id:'section1983_1st',
+    name:'§ 1983 — First Amendment Retaliation',
+    code:'42 U.S.C. § 1983 / U.S. Const. amend. I',
+    category:'Civil Rights',
+    description:'Protects public employees from retaliation for speech on matters of public concern spoken in their capacity as a citizen (not as part of their official job duties).',
+    elements:[
+      {num:1,element:'Speech on a Matter of Public Concern',prove:'You spoke about something that affects the community, not just your personal work grievance (e.g., safety violations, corruption, civil rights abuses). The content, form, and context all matter.'},
+      {num:2,element:'Spoken as a Citizen, Not an Employee (Garcetti)',prove:'Under Garcetti v. Ceballos (2006), speech made as part of your official job duties is NOT protected. Speech made outside your chain of command, in a personal capacity, or on topics a private citizen could also speak about is more likely protected.'},
+      {num:3,element:'Adverse Employment Action',prove:'You suffered a tangible harm because of the speech. This includes termination, demotion, discipline, hostile treatment, reassignment, or any action that would deter a reasonable employee from speaking.'},
+      {num:4,element:'Speech Was a Substantial or Motivating Factor',prove:'Your speech caused or contributed to the adverse action. Timing is key: if the retaliation started shortly after the speech, that\'s strong circumstantial evidence. Supervisor notes, emails, or statements referencing your speech are powerful.'},
+      {num:5,element:'Employer Cannot Show Same Action Absent the Speech',prove:'Under Mt. Healthy (1977), the burden shifts to the employer to show they would have taken the same action anyway. If there was no prior discipline and no other stated reason, they cannot meet this burden.'},
+    ],
+    tip:'The Garcetti line is the hardest part. If you reported safety or misconduct outside your normal chain of command, in writing, and it was the kind of thing any citizen could report, you have a stronger argument it was citizen speech.'
+  },
+  {
+    id:'section1983_monell',
+    name:'§ 1983 — Monell (Municipal Liability)',
+    code:'42 U.S.C. § 1983 / Monell v. NYC (1978)',
+    category:'Civil Rights',
+    description:'Allows suing a government entity (city, county, school district) directly for constitutional violations caused by an official policy, custom, or failure to train.',
+    elements:[
+      {num:1,element:'Constitutional Violation Occurred',prove:'An individual government actor violated your constitutional rights. Monell provides the route to sue the entity itself — you still need to establish the underlying violation.'},
+      {num:2,element:'Official Policy or Custom',prove:'The violation resulted from: (a) a written official policy, (b) a widespread practice so common it has the force of policy, or (c) a decision by a final policymaker (someone with authority to set policy for the entity).'},
+      {num:3,element:'Deliberate Indifference / Failure to Train',prove:'Alternatively: the entity knew its training or supervision was inadequate and that constitutional violations were the obvious consequence, yet did nothing. One incident can sometimes establish this if the need for training was obvious.'},
+      {num:4,element:'Causal Link',prove:'The policy, custom, or failure to train was the moving force behind your injury. The connection between the municipal policy and your harm must be direct, not speculative.'},
+    ],
+    tip:'Punitive damages are NOT available against a municipal entity under § 1983. They ARE available against individual officials sued in their personal capacity. This is a critical damages distinction.'
+  },
+  {
+    id:'flsa_overtime',
+    name:'FLSA — Unpaid Overtime',
+    code:'29 U.S.C. § 207',
+    category:'Wages',
+    description:'Requires covered employers to pay non-exempt employees 1.5x their regular rate for all hours worked over 40 in a workweek.',
+    elements:[
+      {num:1,element:'Covered Employee (Non-Exempt)',prove:'You are not exempt from overtime. Most hourly workers are non-exempt. Salaried employees may also be non-exempt if they earn below the salary threshold or their duties don\'t meet a specific exemption test (executive, administrative, professional).'},
+      {num:2,element:'Worked More Than 40 Hours in a Workweek',prove:'You actually worked (not just were scheduled) more than 40 hours in one or more workweeks. Keep your own records — pay stubs, emails sent late, timesheets, text messages showing you were working.'},
+      {num:3,element:'Employer Knew or Should Have Known',prove:'Your employer knew you were working overtime, or should have known. If a supervisor assigned the work, saw you doing it, or benefited from it, they cannot claim ignorance.'},
+      {num:4,element:'Not Paid at the Premium Rate',prove:'You were paid straight time for overtime hours, not paid at all for extra hours, required to work off the clock, or your regular rate was manipulated to avoid the premium.'},
+    ],
+    tip:'FLSA has a 2-year statute of limitations (3 years for willful violations). You can recover back wages plus an equal amount as liquidated damages, plus attorney\'s fees. The employer bears the burden to prove an exemption applies.'
+  },
+  {
+    id:'flsa_retaliation',
+    name:'FLSA — Retaliation',
+    code:'29 U.S.C. § 215(a)(3)',
+    category:'Wages',
+    description:'Prohibits employers from retaliating against employees who file FLSA complaints, cooperate with investigations, or assert wage rights.',
+    elements:[
+      {num:1,element:'Protected Activity',prove:'You filed an FLSA complaint internally or with the Department of Labor, cooperated with a wage investigation, told your employer you believed you were owed overtime, or refused to work in violation of FLSA.'},
+      {num:2,element:'Adverse Employment Action',prove:'You were fired, disciplined, demoted, had hours cut, or experienced other harmful workplace action after your protected activity.'},
+      {num:3,element:'Causal Connection',prove:'The adverse action was because of your protected activity. Timing (action soon after complaint), employer statements about your complaint, and the absence of prior discipline all support causation.'},
+    ],
+    tip:'Even an informal, internal complaint about wage issues can be protected. You don\'t need to file with a government agency first. Keep records of when and how you raised the issue.'
+  },
+  {
+    id:'section504',
+    name:'Rehabilitation Act § 504',
+    code:'29 U.S.C. § 794',
+    category:'Disability',
+    description:'Prohibits disability discrimination by any program receiving federal financial assistance, including most public employers and federally funded entities.',
+    elements:[
+      {num:1,element:'Entity Receives Federal Financial Assistance',prove:'The employer receives federal funding — virtually all state and local government agencies, public schools, universities, and many nonprofits qualify.'},
+      {num:2,element:'You Are a Qualified Individual with a Disability',prove:'Same as ADA: you have an impairment substantially limiting a major life activity, and you can perform the essential functions of your job with or without accommodation.'},
+      {num:3,element:'Discrimination Solely Because of Disability',prove:'Under § 504, discrimination must be "solely" by reason of disability (slightly stricter than ADA\'s standard). However, courts often apply § 504 and ADA in tandem.'},
+      {num:4,element:'Denial of Benefits or Adverse Action',prove:'You were denied a job benefit, accommodation, or opportunity, or experienced adverse employment action, because of your disability.'},
+    ],
+    tip:'Section 504 is significant because it may provide a damages route not subject to the ADA\'s cap on compensatory damages. It also covers situations where ADA might not apply (e.g., small employers that receive federal funds).'
+  },
+  {
+    id:'adea',
+    name:'ADEA — Age Discrimination',
+    code:'29 U.S.C. § 623',
+    category:'Discrimination',
+    description:'Prohibits employment discrimination against workers age 40 and older.',
+    elements:[
+      {num:1,element:'Age 40 or Older',prove:'You were 40 or older at the time of the adverse employment action. Workers younger than 40 are not covered by the ADEA.'},
+      {num:2,element:'Qualified for the Position',prove:'You were meeting your employer\'s legitimate job expectations. Use performance reviews, awards, and lack of prior discipline as evidence.'},
+      {num:3,element:'Adverse Employment Action',prove:'You were fired, demoted, not hired, not promoted, had pay cut, or experienced another significant harm to your employment.'},
+      {num:4,element:'Age Was the "But-For" Cause',prove:'Under Gross v. FBL Financial (2009), you must show age was the determinative cause — not just a motivating factor. Evidence includes: replacement by someone substantially younger, age-related comments, pattern of targeting older workers, or RIF disproportionately affecting older employees.'},
+    ],
+    tip:'Unlike Title VII, ADEA requires "but-for" causation — a higher bar. Comparator evidence (younger employees treated better in the same situation) and direct comments about age or retirement are especially powerful.'
+  },
+  {
+    id:'nlra_protected_activity',
+    name:'NLRA — Protected Concerted Activity',
+    code:'29 U.S.C. § 157–158',
+    category:'Labor Rights',
+    description:'Protects most private-sector employees (union and non-union) who act together to improve working conditions — including discussing wages, complaining as a group, or organizing.',
+    elements:[
+      {num:1,element:'Concerted Activity',prove:'You acted with or on behalf of coworkers — not just for yourself. Two employees complaining together, one employee raising a concern on behalf of the group, or even individual action that logically flows from group concerns can qualify.'},
+      {num:2,element:'Activity Related to Working Conditions',prove:'The activity concerned wages, hours, safety, benefits, or other terms of employment — not purely personal matters unrelated to the workplace.'},
+      {num:3,element:'Employer Interfered, Restrained, or Coerced',prove:'The employer disciplined you, fired you, threatened you, or took action to discourage protected activity. Policies that broadly prohibit discussing wages or working conditions may themselves violate the NLRA.'},
+      {num:4,element:'Causal Connection',prove:'The employer\'s action was because of the protected activity. Timing, supervisor statements, and the absence of prior discipline support this element.'},
+    ],
+    tip:'Private-sector employees — even at non-union workplaces — have the right to discuss wages with coworkers. If you were punished for this, it may be an NLRA violation. File an unfair labor practice charge with the NLRB.'
+  },
+  {
+    id:'title2_ada_public',
+    name:'ADA Title II — Public Entity Discrimination',
+    code:'42 U.S.C. § 12132',
+    category:'Disability',
+    description:'Prohibits disability discrimination by state and local governments in their programs, services, and activities.',
+    elements:[
+      {num:1,element:'Public Entity (State or Local Government)',prove:'The defendant is a state, county, city, school district, transit authority, or other governmental entity — not a private business.'},
+      {num:2,element:'Qualified Individual with a Disability',prove:'You have a disability and are otherwise qualified to participate in or receive the benefit of the entity\'s services, programs, or activities.'},
+      {num:3,element:'Excluded from Participation or Denied Benefits',prove:'You were excluded from a government program, denied a service, or discriminated against in the administration of a government activity because of your disability.'},
+      {num:4,element:'By Reason of Your Disability',prove:'The exclusion or denial was because of your disability, not for an unrelated legitimate reason.'},
+    ],
+    tip:'Title II covers both employment and non-employment government services. For public employees, Title II and the ADA often overlap. Title II does not have a damages cap and may allow broader relief in some circuits.'
+  },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let claimIdCounter = 0;
+let claims = [];
+let defendants = [];
+let selectedStatuteId = null;
+let activeCategory = 'All';
+
+const CATEGORIES = ['All', 'Disability', 'Leave', 'Discrimination', 'Civil Rights', 'Wages', 'Labor Rights'];
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  addDefendant('municipal', 'Municipal / Government Employer');
+  addDefendant('individual', 'Individual Defendant (e.g., Supervisor, HR Director)');
+  renderCategoryTabs();
+  renderStatuteGrid();
+  addBlankClaim('Claim 1');
+  addBlankClaim('Claim 2');
+  addBlankClaim('Claim 3');
+}
+
+// ─── CATEGORIES ───────────────────────────────────────────────────────────────
+function renderCategoryTabs() {
+  const el = document.getElementById('catTabs');
+  el.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-tab ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>
+  `).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  renderCategoryTabs();
+  renderStatuteGrid();
+}
+
+// ─── STATUTE GRID ─────────────────────────────────────────────────────────────
+function renderStatuteGrid() {
+  const grid = document.getElementById('statuteGrid');
+  const filtered = activeCategory === 'All' ? STATUTES : STATUTES.filter(s => s.category === activeCategory);
+  grid.innerHTML = filtered.map(s => `
+    <button class="statute-btn ${selectedStatuteId === s.id ? 'selected' : ''}" onclick="selectStatute('${s.id}')">
+      <span class="statute-btn-name">${s.name}</span>
+      <span class="statute-btn-code">${s.code}</span>
+      <span class="statute-btn-cat">${s.category}</span>
+    </button>
+  `).join('');
+}
+
+function selectStatute(id) {
+  selectedStatuteId = id;
+  renderStatuteGrid();
+  const s = STATUTES.find(x => x.id === id);
+  if (!s) return;
+  const box = document.getElementById('criteriaBox');
+  box.className = 'criteria-box visible';
+  box.innerHTML = `
+    <div class="criteria-header">
+      <div class="criteria-name">${s.name}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);margin-bottom:6px;">${s.code}</div>
+      <div class="criteria-desc">${s.description}</div>
+    </div>
+    ${s.elements.map(e => `
+      <div class="criteria-item">
+        <span class="crit-num">${e.num}</span>
+        <div>
+          <div class="crit-text" style="font-weight:600;">${e.element}</div>
+          <div class="crit-sub">${e.prove}</div>
+        </div>
+      </div>
+    `).join('')}
+    ${s.tip ? `<div class="criteria-tip"><strong>💡 Tip:</strong> ${s.tip}</div>` : ''}
+    <button class="btn-primary btn-add-from-criteria" onclick="addClaimFromStatute('${s.id}')">+ Add as New Claim</button>
+  `;
+  box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function addClaimFromStatute(id) {
+  const s = STATUTES.find(x => x.id === id);
+  if (!s) return;
+  claimIdCounter++;
+  const cid = 'claim_' + claimIdCounter;
+  const claim = {
+    id: cid,
+    num: claimIdCounter,
+    title: s.name,
+    statute: s.code,
+    summary: '',
+    evidence: 3,
+    notes: '',
+    elements: s.elements.map(e => ({ id: elId(), name: e.element, strength: 3, note: '' }))
+  };
+  claims.push(claim);
+  renderClaim(claim);
+  updateScores();
+  setTimeout(() => toggleClaim(cid, true), 50);
+  document.getElementById('claimsList').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ─── DEFENDANTS ───────────────────────────────────────────────────────────────
+function addDefendant(type, name) {
+  type = type || (defendants.length === 0 ? 'municipal' : 'individual');
+  name = name || '';
+  const id = 'def_' + Date.now() + Math.random();
+  defendants.push({ id, type, name });
+  renderDefendants();
+}
+
+function removeDefendant(id) {
+  defendants = defendants.filter(d => d.id !== id);
+  renderDefendants();
+}
+
+function updateDefendant(id, val) {
+  const d = defendants.find(x => x.id === id);
+  if (d) d.name = val;
+}
+
+function renderDefendants() {
+  const list = document.getElementById('defendantList');
+  list.innerHTML = defendants.map(d => `
+    <div class="defendant-row">
+      <span class="def-badge ${d.type}" title="${d.type === 'municipal' ? 'Municipal — punitive NOT available against entity' : 'Individual — punitive MAY be available personally'}">${d.type}</span>
+      <input class="def-input" placeholder="${d.type === 'municipal' ? 'Employer / agency name…' : 'Person name / title…'}"
+             value="${escHtml(d.name)}" oninput="updateDefendant('${d.id}', this.value)" />
+      ${defendants.length > 1 ? `<button class="btn-def-remove" onclick="removeDefendant('${d.id}')">×</button>` : ''}
+    </div>
+  `).join('');
+}
+
+// ─── CLAIMS ───────────────────────────────────────────────────────────────────
+function elId() { return 'el_' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+function addBlankClaim(title) {
+  claimIdCounter++;
+  const id = 'claim_' + claimIdCounter;
+  const claim = {
+    id,
+    num: claimIdCounter,
+    title: title || 'New Claim',
+    statute: '',
+    summary: '',
+    evidence: 3,
+    notes: '',
+    elements: [
+      { id: elId(), name: '', strength: 3, note: '' },
+      { id: elId(), name: '', strength: 3, note: '' },
+      { id: elId(), name: '', strength: 3, note: '' },
+    ]
+  };
+  claims.push(claim);
+  renderClaim(claim);
+  updateScores();
+}
+
+function removeClaim(id) {
+  if (claims.length <= 1) { alert('Keep at least one claim.'); return; }
+  claims = claims.filter(c => c.id !== id);
+  const el = document.getElementById(id);
+  if (el) { el.style.opacity='0'; el.style.transform='translateX(-8px)'; el.style.transition='all .22s'; setTimeout(()=>el.remove(),230); }
+  renumberClaims();
+  updateScores();
+}
+
+function renumberClaims() {
+  claims.forEach((c, i) => {
+    c.num = i + 1;
+    const n = document.querySelector('#' + c.id + ' .claim-num');
+    if (n) n.textContent = i + 1;
+  });
+}
+
+function toggleClaim(id, forceOpen) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  const isOpen = card.classList.contains('open');
+  if (forceOpen === true && isOpen) return;
+  card.classList.toggle('open', forceOpen !== undefined ? forceOpen : !isOpen);
+}
+
+function renderClaim(claim) {
+  const list = document.getElementById('claimsList');
+  const div = document.createElement('div');
+  div.innerHTML = claimHTML(claim);
+  const card = div.firstElementChild;
+  list.appendChild(card);
+  initSlider(claim.id, claim.evidence);
+}
+
+function claimHTML(claim) {
+  const col = getColor(claim.evidence);
+  const bars = [1,2,3,4,5].map(i => `<div class="sbar" style="background:${i<=claim.evidence?col:'var(--border2)'}"></div>`).join('');
+  return `
+  <div class="claim-card" id="${claim.id}">
+    <div class="claim-header" onclick="toggleClaim('${claim.id}')">
+      <div class="claim-num">${claim.num}</div>
+      <div class="claim-title-area">
+        <div class="claim-name" id="cname_${claim.id}">${escHtml(claim.title)}</div>
+        <div class="claim-statute-tag" id="cstat_${claim.id}">${escHtml(claim.statute)||'<span style="color:var(--ink3)">No statute selected</span>'}</div>
+      </div>
+      <div class="strength-display">
+        <div class="strength-num ${getCls(claim.evidence)}" id="cstrnum_${claim.id}">${claim.evidence}/5</div>
+        <div class="strength-bars" id="cstrbars_${claim.id}">${bars}</div>
+      </div>
+      <button class="btn-remove" onclick="event.stopPropagation();removeClaim('${claim.id}')">✕</button>
+    </div>
+    <div class="claim-body">
+      <div class="claim-body-grid">
+        <div class="field-group">
+          <label class="field-label">Claim Title</label>
+          <input class="field-input" value="${escHtml(claim.title)}" placeholder="e.g. ADA Failure to Accommodate"
+                 oninput="updClaim('${claim.id}','title',this.value)" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Statute / Legal Basis</label>
+          <input class="field-input" value="${escHtml(claim.statute)}" placeholder="e.g. 42 U.S.C. § 12112"
+                 oninput="updClaim('${claim.id}','statute',this.value)" />
+        </div>
+      </div>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label class="field-label">Summary of This Claim</label>
+        <textarea class="field-input" placeholder="Describe what happened that gives rise to this claim…"
+                  oninput="updClaim('${claim.id}','summary',this.value)">${escHtml(claim.summary)}</textarea>
+      </div>
+      <div class="field-group" style="margin-bottom:18px;">
+        <label class="field-label">Overall Evidence Strength — drag to rate</label>
+        <div class="slider-row">
+          <input type="range" class="evidence-slider" min="1" max="5" value="${claim.evidence}"
+                 id="slider_${claim.id}" oninput="onSlider('${claim.id}',this.value)" />
+          <div class="slider-val ${getCls(claim.evidence)}" id="sval_${claim.id}">${claim.evidence}/5</div>
+        </div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:3px;" id="stxt_${claim.id}">${getLabel(claim.evidence)}</div>
+      </div>
+      <div class="elements-section">
+        <div class="elements-header">
+          <div class="section-label" style="margin:0;flex:1;font-size:9px;">Legal Elements — Rate Each One</div>
+          <button class="btn-add-el" style="width:auto;margin:0;padding:4px 10px;" onclick="addElement('${claim.id}')">+ Element</button>
+        </div>
+        <div class="elements-list" id="els_${claim.id}">
+          ${claim.elements.map(e => elHTML(claim.id, e)).join('')}
+        </div>
+        <button class="btn-add-el" onclick="addElement('${claim.id}')">+ Add Element</button>
+      </div>
+      <div class="field-group" style="margin-top:14px;">
+        <label class="field-label">Notes — Weaknesses, Missing Evidence, Next Steps</label>
+        <textarea class="field-input" placeholder="What documents do you still need? What are the likely defenses? Who are your witnesses?"
+                  oninput="updClaim('${claim.id}','notes',this.value)">${escHtml(claim.notes)}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+function elHTML(cid, el) {
+  const bg = getBg(el.strength);
+  return `
+  <div class="element-row" id="${el.id}">
+    <input class="el-input" placeholder="Element name (from statute criteria above)…"
+           value="${escHtml(el.name)}" oninput="updEl('${cid}','${el.id}','name',this.value)" />
+    <input class="el-input" placeholder="Your evidence for this element…"
+           value="${escHtml(el.note)}" oninput="updEl('${cid}','${el.id}','note',this.value)" />
+    <div class="el-controls">
+      <input type="range" class="el-mini-slider" min="1" max="5" value="${el.strength}"
+             oninput="onElSlider('${cid}','${el.id}',this)" />
+      <span class="el-badge ${getCls(el.strength)}" id="eb_${el.id}" style="background:${bg}">${el.strength}/5</span>
+      <button class="btn-el-remove" onclick="removeElement('${cid}','${el.id}')">×</button>
+    </div>
+  </div>`;
+}
+
+function addElement(cid) {
+  const claim = claims.find(c => c.id === cid);
+  if (!claim) return;
+  const el = { id: elId(), name: '', strength: 3, note: '' };
+  claim.elements.push(el);
+  const list = document.getElementById('els_' + cid);
+  const div = document.createElement('div');
+  div.innerHTML = elHTML(cid, el);
+  list.appendChild(div.firstElementChild);
+}
+
+function removeElement(cid, eid) {
+  const claim = claims.find(c => c.id === cid);
+  if (!claim || claim.elements.length <= 1) return;
+  claim.elements = claim.elements.filter(e => e.id !== eid);
+  const el = document.getElementById(eid);
+  if (el) el.remove();
+  autoSync(cid);
+}
+
+function updEl(cid, eid, field, val) {
+  const claim = claims.find(c => c.id === cid);
+  if (!claim) return;
+  const el = claim.elements.find(e => e.id === eid);
+  if (el) el[field] = field === 'strength' ? parseInt(val) : val;
+  updateScores();
+}
+
+function onElSlider(cid, eid, input) {
+  const val = parseInt(input.value);
+  updEl(cid, eid, 'strength', val);
+  const badge = document.getElementById('eb_' + eid);
+  if (badge) { badge.textContent = val+'/5'; badge.className = 'el-badge '+getCls(val); badge.style.background = getBg(val); }
+  autoSync(cid);
+}
+
+function autoSync(cid) {
+  const claim = claims.find(c => c.id === cid);
+  if (!claim || !claim.elements.length) return;
+  const avg = Math.round(claim.elements.reduce((s,e)=>s+e.strength,0)/claim.elements.length);
+  claim.evidence = avg;
+  const sl = document.getElementById('slider_'+cid);
+  if (sl) sl.value = avg;
+  refreshSlider(cid, avg);
+}
+
+function onSlider(cid, val) {
+  val = parseInt(val);
+  updClaim(cid, 'evidence', val);
+  refreshSlider(cid, val);
+}
+
+function refreshSlider(cid, val) {
+  const col = getColor(val);
+  const cls = getCls(val);
+  const sv = document.getElementById('sval_'+cid);
+  const st = document.getElementById('stxt_'+cid);
+  const sn = document.getElementById('cstrnum_'+cid);
+  const sb = document.getElementById('cstrbars_'+cid);
+  const sl = document.getElementById('slider_'+cid);
+  if (sv) { sv.textContent = val+'/5'; sv.className = 'slider-val '+cls; }
+  if (st) st.textContent = getLabel(val);
+  if (sn) { sn.textContent = val+'/5'; sn.className = 'strength-num '+cls; }
+  if (sb) sb.innerHTML = [1,2,3,4,5].map(i=>`<div class="sbar" style="background:${i<=val?col:'var(--border2)'}"></div>`).join('');
+  if (sl) { const p=((val-1)/4)*100; sl.style.background=`linear-gradient(to right,${col} ${p}%,var(--border2) ${p}%)`; }
+  updateScores();
+}
+
+function initSlider(cid, val) { setTimeout(()=>refreshSlider(cid, val), 30); }
+
+function updClaim(id, field, val) {
+  const claim = claims.find(c => c.id === id);
+  if (!claim) return;
+  claim[field] = field === 'evidence' ? parseInt(val) : val;
+  if (field === 'title') { const e=document.getElementById('cname_'+id); if(e) e.textContent=val||'Untitled'; }
+  if (field === 'statute') { const e=document.getElementById('cstat_'+id); if(e) e.innerHTML=val?escHtml(val):'<span style="color:var(--ink3)">No statute selected</span>'; }
+  updateScores();
+}
+
+// ─── SCORES ───────────────────────────────────────────────────────────────────
+function updateScores() {
+  if (!claims.length) {
+    document.getElementById('bigScore').textContent='—';
+    document.getElementById('scoreLabel').textContent='Add claims to begin';
+    document.getElementById('scoreBar').style.width='0%';
+    document.getElementById('scoreBreakdown').innerHTML='';
+    document.getElementById('verdictList').innerHTML='<div style="font-size:11px;color:var(--ink3);text-align:center;padding:10px 0;">No claims yet</div>';
+    return;
+  }
+  const avg = claims.reduce((s,c)=>s+c.evidence,0)/claims.length;
+  const pct = ((avg-1)/4)*100;
+  const col = getColor(Math.round(avg));
+  const bs = document.getElementById('bigScore');
+  bs.textContent = avg.toFixed(1);
+  bs.style.color = col;
+  document.getElementById('scoreLabel').textContent = getLabel(Math.round(avg));
+  const bar = document.getElementById('scoreBar');
+  bar.style.width = pct+'%'; bar.style.background = col;
+  document.getElementById('scoreBreakdown').innerHTML = claims.map(c=>`
+    <div class="score-row">
+      <span class="score-row-label">${escHtml(c.title||'Claim '+c.num)}</span>
+      <span class="score-row-val ${getCls(c.evidence)}">${c.evidence}/5</span>
+    </div>`).join('');
+  document.getElementById('verdictList').innerHTML = claims.map(c=>{
+    const col=getColor(c.evidence);
+    return `<div class="verdict-item" style="border-left-color:${col}">
+      <span class="verdict-item-name">${escHtml(c.title||'Claim '+c.num)}</span>
+      <span class="verdict-strength" style="color:${col}">${c.evidence}/5 — ${getLabel(c.evidence)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── EXPORT ───────────────────────────────────────────────────────────────────
+function exportJSON() {
+  const payload = {
+    exported: new Date().toISOString(),
+    tool: 'ClaimStrength Employment Law v2.0',
+    disclaimer: 'Not legal advice. Educational purposes only.',
+    defendants: defendants.map(d=>({type:d.type,name:d.name})),
+    claims: claims.map(c=>({
+      title:c.title, statute:c.statute, summary:c.summary,
+      evidenceStrength:c.evidence, strengthLabel:getLabel(c.evidence), notes:c.notes,
+      elements:c.elements.map(e=>({element:e.name,evidence:e.note,strength:e.strength}))
+    })),
+    overallStrength: claims.length ? (claims.reduce((s,c)=>s+c.evidence,0)/claims.length).toFixed(2) : 0
+  };
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'claimstrength-assessment.json';
+  a.click();
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function getColor(v){const m={1:'var(--red)',2:'#f77c54',3:'var(--amber)',4:'#a3e63a',5:'var(--green)'};return m[v]||'var(--ink3)';}
+function getCls(v){return 'str-'+Math.min(5,Math.max(1,v));}
+function getBg(v){const m={1:'rgba(247,84,106,0.12)',2:'rgba(247,124,84,0.12)',3:'rgba(245,166,35,0.12)',4:'rgba(163,230,58,0.1)',5:'rgba(62,207,142,0.1)'};return m[v]||'transparent';}
+function getLabel(v){const m={1:'Very Weak — Significant gaps',2:'Weak — Missing key evidence',3:'Moderate — Some evidence present',4:'Strong — Well-supported',5:'Very Strong — Compelling evidence'};return m[v]||'';}
+function escHtml(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+init();
+</script>
+</body>
+</html>
